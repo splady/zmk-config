@@ -12,13 +12,16 @@
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/outputs.h>
 
+// Scroll speed for &msc. ZMK default is 10; raise for faster, lower for finer.
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 15
+#include <dt-bindings/zmk/pointing.h>
+
 #define DEFAULT 0
-#define SYMBOLS 1
-#define NUMBERS 2
-#define NAVI    3
-#define NUMPAD  4
-#define MEDIA   5
-#define GAMING  6
+#define NUMBERS 1
+#define NAVI    2
+#define NUMPAD  3
+#define MEDIA   4
+#define GAMING  5
 
 #define JUMP    LC(LG(LALT))    // used in auto hotkey to launch apps and a few other utilities
 #define AUDOUT  LC(LG(LA(F11))) // used to swap audio output using SoundSwitch on Windows, 
@@ -120,13 +123,6 @@
                         tapping-term-ms = <321>;
                         bindings = <&kp LCTRL>, <&kp JUMP>;
                 };
-                tdlyr: tap_dance_layers {
-                        compatible = "zmk,behavior-tap-dance";
-                        label = "TAP_DANCE_LAYERS";
-                        #binding-cells = <0>;
-                        tapping-term-ms = <321>;
-                        bindings = <&mo SYMBOLS>, <&to NUMPAD>, <&to GAMING>;
-                };
         };
 
         keymap {
@@ -139,26 +135,12 @@
 // | BSPC |  A  |  R  |  S  |  T  |  G  |\__/|  M  |  N  |  E  |  I  |  O  |   '   |
 // | SHFT |  Z  |  X  |  C  |  D  |  V  |\__/|  K  |  H  |  ,  |  .  |  /  | Nums  |  
 //                    | JUMP| GUI | ENT |\__/| SPC | ALT | CMD |
+// Both ENT and SPC open Nav when held, matching the Moonlander's LT(2, ENTER) / LT(2, SPACE).
                         bindings = <
    &th ESC TAB &kp Q &kp W &kp F &kp P &kp B  /**/ &kp J &kp L &kp U     &kp Y   &kp SEMI &tdm
    &kp BSPC    &kp A &kp R &kp S &kp T &kp G  /**/ &kp M &kp N &kp E     &kp I   &kp O    &kp SQT
    &sftcps     &kp Z &kp X &kp C &kp D &kp V  /**/ &kp K &kp H &kp COMMA &kp DOT &kp FSLH &sl NUMBERS
-               &dtcj &kp LGUI &lt SYMBOLS RET /**/ &nav_spc NAVI SPACE   &kp LALT  &kp LGUI
-                        >;
-                };
-
-                symbols_layer {
-                        display-name = "Symbols";
-// -----------------------------------------------------------------------------------------
-// |     |  !  |  @  |  #  |  $  |  %  |\__/|  ^  |  &  |  *  |  (  |  )  |   |
-// | DEL |  [  |  ]  |  (  |  )  |  `  |\__/|  \  |  {  |  }  |  -  |  =  | ` |
-// |     |  <  |  >  |  {  |  }  |  .  |\__/|  _  |  ~  |  +  |  _  |  \  | BASE |
-//                   | JUMP|     | ENT |\__/| SPC | ALT |     |
-                        bindings = <
-   &trans  &kp EXCL      &kp AT           &kp HASH &kp DLLR &kp PRCNT /**/ &kp CARET &kp AMPS  &kp KP_MULTIPLY &kp LPAR  &kp RPAR  &trans
-   &kp DEL &kp LBKT      &kp RBKT         &kp LPAR &kp RPAR &kp GRAVE /**/ &kp BSLH  &kp LBRC  &kp RBRC        &kp MINUS &kp EQUAL &kp GRAVE
-   &trans  &kp LESS_THAN &kp GREATER_THAN &kp LBRC &kp RBRC &tdsdcq   /**/ &kp UNDER &kp TILDE &kp PLUS        &kp UNDER &kp BSLH  &to DEFAULT
-                    	                  &trans   &trans   &trans    /**/ &trans    &tlhk LALT DEFAULT            &trans
+               &dtcj &kp LGUI &nav_spc NAVI RET /**/ &nav_spc NAVI SPACE &kp LALT  &kp LGUI
                         >;
                 };
 
@@ -180,14 +162,17 @@
                 navigation_layer {
                         display-name = "Nav";
 // -----------------------------------------------------------------------------------------
-// |     | <-Tab | ->Tab | back | fwrd |     |\__/| a(BSP) | a(LFT) | UP    | a(RGT) | a(DEL) |    |
-// | DEL |  CTL  | ALT   | GUI  | SFT  | c(L) |\__/| HOME   | LFT    | DWN   | RGT    | END    | ENT |
-// |     |       |       |      |      |     |\__/| Back | fwrd   | PG_UP | PG_DN  |     | BASE |
+// |       |       | g(H)  | UP   |      |       |\__/| a(BSP) | a(LFT) | UP    | a(RGT) | a(DEL) |    |
+// | DEL   |       | LFT   | DWN  | RGT  |       |\__/| c(A)   | LFT    | DWN   | RGT    | c(E)   | ENT |
+// | g(`)  | <-Tab | ->Tab | back | fwrd | SPC   |\__/|        | PG_DN  | W_UP  | W_DN   | PG_UP  | BASE |
 //                       |      |      |     |\__/|      | ALT    |       |
+// Left half: one-handed mouse companion (opened by holding the left ENT thumb while the right hand is on the mouse).
+// Right half: text navigation (opened by holding SPC). Mirrors the Moonlander Nav&Ctrl layer.
+// W_* = mouse wheel scroll (with macOS natural scrolling: coarse/fine down, fine/coarse up).
                         bindings = <
-   &trans  &kp LS(LC(TAB)) &kp LC(TAB) &kp LG(LBKT) &kp LG(RBKT) &trans    /**/ &kp LA(BSPC) &kp LA(LEFT) &kp UP    &kp LA(RIGHT) &kp LA(DEL)   &trans
-   &kp DEL &kp LCTL        &kp LALT    &kp LGUI     &kp LSFT     &kp LC(L) /**/ &kp LC(A)    &kp LEFT     &kp DOWN  &kp RIGHT     &kp LC(E)     &kp RET
-   &trans  &trans          &trans      &trans       &trans       &trans    /**/ &kp LG(LBKT) &kp LG(RBKT) &kp PG_UP &kp PG_DN     &trans        &to DEFAULT
+   &trans        &trans          &kp LG(H)   &kp UP       &trans       &trans    /**/ &kp LA(BSPC) &kp LA(LEFT) &kp UP       &kp LA(RIGHT)  &kp LA(DEL) &trans
+   &kp DEL       &trans          &kp LEFT    &kp DOWN     &kp RIGHT    &trans    /**/ &kp LC(A)    &kp LEFT     &kp DOWN     &kp RIGHT      &kp LC(E)   &kp RET
+   &kp LG(GRAVE) &kp LS(LC(TAB)) &kp LC(TAB) &kp LG(LBKT) &kp LG(RBKT) &kp SPACE /**/ &trans       &kp PG_DN    &msc SCRL_UP &msc SCRL_DOWN &kp PG_UP   &to DEFAULT
                                        &trans       &trans       &trans    /**/ &trans       &tlhk LALT DEFAULT     &trans
                         >;
                 };
