@@ -162,17 +162,18 @@
                 navigation_layer {
                         display-name = "Nav";
 // -----------------------------------------------------------------------------------------
-// |       |       | g(H)  | UP   |      |       |\__/| a(BSP) | a(LFT) | UP    | a(RGT) | a(DEL) |    |
+// | g(`)  |       | g(H)  | UP   |      |       |\__/| a(BSP) | a(LFT) | UP    | a(RGT) | a(DEL) |    |
 // | DEL   |       | LFT   | DWN  | RGT  |       |\__/| c(A)   | LFT    | DWN   | RGT    | c(E)   | ENT |
-// | g(`)  | <-Tab | ->Tab | back | fwrd | SPC   |\__/|        | PG_DN  | W_UP  | W_DN   | PG_UP  | BASE |
+// |       | <-Tab | ->Tab | back | fwrd | SPC   |\__/|        | PG_DN  | W_UP  | W_DN   | PG_UP  | BASE |
 //                       |      |      |     |\__/|      | ALT    |       |
 // Left half: one-handed mouse companion (opened by holding the left ENT thumb while the right hand is on the mouse).
 // Right half: text navigation (opened by holding SPC). Mirrors the Moonlander Nav&Ctrl layer.
 // W_* = mouse wheel scroll (with macOS natural scrolling: coarse/fine down, fine/coarse up).
+// Bottom-left outer stays transparent so the base Shift (&sftcps) works here for Shift+arrow text selection.
                         bindings = <
-   &trans        &trans          &kp LG(H)   &kp UP       &trans       &trans    /**/ &kp LA(BSPC) &kp LA(LEFT) &kp UP       &kp LA(RIGHT)  &kp LA(DEL) &trans
+   &kp LG(GRAVE) &trans          &kp LG(H)   &kp UP       &trans       &trans    /**/ &kp LA(BSPC) &kp LA(LEFT) &kp UP       &kp LA(RIGHT)  &kp LA(DEL) &trans
    &kp DEL       &trans          &kp LEFT    &kp DOWN     &kp RIGHT    &trans    /**/ &kp LC(A)    &kp LEFT     &kp DOWN     &kp RIGHT      &kp LC(E)   &kp RET
-   &kp LG(GRAVE) &kp LS(LC(TAB)) &kp LC(TAB) &kp LG(LBKT) &kp LG(RBKT) &kp SPACE /**/ &trans       &kp PG_DN    &msc SCRL_UP &msc SCRL_DOWN &kp PG_UP   &to DEFAULT
+   &trans        &kp LS(LC(TAB)) &kp LC(TAB) &kp LG(LBKT) &kp LG(RBKT) &kp SPACE /**/ &trans       &kp PG_DN    &msc SCRL_UP &msc SCRL_DOWN &kp PG_UP   &to DEFAULT
                                        &trans       &trans       &trans    /**/ &trans       &tlhk LALT DEFAULT     &trans
                         >;
                 };
